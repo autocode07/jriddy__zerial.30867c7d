@@ -57,44 +57,27 @@ def buffer_to_ndarray(v, *xs, **kw):
 
 @attr.s
 class NdarrayEncoder(object):
+
     def encode(self, inst, ztr):
-        if inst.dtype.hasobject:
-            raise TypeError(
-                "cowardly refusing to destructure ndarry containing "
-                "Python objects"
-            )
-        if inst.dtype.kind == 'V':
-            descr = inst.dtype.descr
-        else:
-            descr = inst.dtype.str
-        gm = ztr.get_metakey
-        return ztr.dict_factory([
-            (gm('dtype'), descr),
-            (gm('shape'), inst.shape),
-            (gm('data'), ndarray_to_bytes(inst)),
-        ])
+        """TODO: Implement this function"""
+        return {
+            'data': ndarray_to_bytes(inst),
+            'dtype': inst.dtype.str,
+            'shape': inst.shape
+        }
 
     def decode(self, data, ztr):
-        gm = ztr.get_metakey
-        raw_dtype = data[gm('dtype')]
-        if isinstance(raw_dtype, list):
-            descr = [tuple(map(tostr, dt)) for dt in raw_dtype]
-        else:
-            descr = raw_dtype
+        """TODO: Implement this function"""
         return buffer_to_ndarray(
-            data[gm('data')],
-            dtype=np.dtype(descr),
-        ).reshape(data[gm('shape')])
+            self.tobytes(data['data'], data['dtype'], data['shape']),
+            dtype=data['dtype']
+        ).reshape(data['shape'])
 
     def tobytes(self, data, descr, shape):
-        # Experimental method
-        return b'\n'.join([
-            b"ndarray",
-            str(descr).encode(),
-            str(shape).encode(),
-            b'',
-            data,
-        ])
+        """TODO: Implement this function"""
+        if isinstance(data, memoryview):
+            return data.tobytes()
+        return data
 
 
 the_numpy_structurer = Ztructurer(
