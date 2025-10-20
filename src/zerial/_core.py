@@ -25,13 +25,12 @@ class Ztructurer(object):
         return self.metachar + key
 
     def destructure(self, inst, type=None):
-        if isinstance(type, _Ztype):
-            return type.destruct(inst, self)
-        encoder = self.get_encoder(type)
+        ret = self.dict_factory()
+        fields = attr.fields(inst.__class__ if type is None else type)
         if encoder is not None:
             return encoder.encode(inst, self)
-        fields = attr.fields(inst.__class__ if type is None else type)
-        ret = self.dict_factory()
+        if isinstance(type, _Ztype):
+            return type.destruct(inst, self)
         for field in filter(self.is_serializable_field, fields):
             name = field.name
             key = name.lstrip('_')
@@ -46,6 +45,7 @@ class Ztructurer(object):
             else:
                 raise TypeError("cannot destructure {!r}".format(value))
         return ret
+        encoder = self.get_encoder(type)
 
     def restructure(self, type, mapping):
         if isinstance(type, _Ztype):
