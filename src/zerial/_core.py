@@ -32,19 +32,6 @@ class Ztructurer(object):
             return encoder.encode(inst, self)
         fields = attr.fields(inst.__class__ if type is None else type)
         ret = self.dict_factory()
-        for field in filter(self.is_serializable_field, fields):
-            name = field.name
-            key = name.lstrip('_')
-            value = getattr(inst, name)
-            ztype = field.metadata.get('zerial.ztype')
-            if ztype is not None:
-                ret[key] = ztype.destruct(value, self)
-            elif self.can_structure(field.type):
-                ret[key] = self.destructure(value, field.type)
-            elif self.can_pass_thru(value):
-                ret[key] = value
-            else:
-                raise TypeError("cannot destructure {!r}".format(value))
         return ret
 
     def restructure(self, type, mapping):
