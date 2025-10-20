@@ -80,10 +80,6 @@ class Ztructurer(object):
     def can_encode(self, type):
         return type in self.encoders
 
-    def can_structure(self, tobj):
-        tobj = tobj if isinstance(tobj, type) else tobj.__class__
-        return self._can_structure(tobj) or self.can_encode(tobj)
-
     def record(self, cls):
         # type: (type) -> type
         """
